@@ -74,10 +74,11 @@ function ask(n){view(`<h2>${n}</h2><p class="script">Qual o seu nome?</p><input 
 function send(n){const nm=($('#nm').value||'').trim();if(!nm){$('#nm').focus();return}
  const o={id:Date.now(),n:++num,d:n,nm};localStorage.setItem('num',num);Qd.push(o);save();flush();
  view(`<div style="font-size:4rem">🎄</div><h2>Pedido enviado!</h2><h1>${esc(nm)}</h1><p style="font-size:1.4rem">${n}</p><p class="script">Já já o barista chama você. Boas festas!</p><button class="tab" onclick="home()">Voltar ao cardápio</button>`);snow($('#view'),20)}
+let err='';
 async function flush(){if(busy)return;busy=1;
- while(Qd.length){const o=Qd[0];try{const r=await fetch(NTFY,{method:'POST',body:JSON.stringify({topic:TOPIC,title:`#${o.n} ${o.nm}`,message:o.d,priority:4,tags:['coffee']})});if(!r.ok)throw 0;Qd.shift();save()}catch(e){break}}
+ while(Qd.length){const o=Qd[0];try{const r=await fetch(NTFY+'/'+TOPIC,{method:'POST',body:`#${o.n} ${o.nm}\n${o.d}`});if(!r.ok)throw new Error('HTTP '+r.status);Qd.shift();save();err=''}catch(e){err=String(e.message||e);break}}
  busy=0;stat()}
-function stat(){const s=$('#st');s.textContent=Qd.length?`⚠ ${Qd.length} pedido(s) aguardando internet`:(navigator.onLine?'● online':'○ sem internet');s.style.color=Qd.length?'#a8262a':'#27452f'}
+function stat(){const s=$('#st');s.textContent=Qd.length?`⚠ ${Qd.length} pedido(s) na fila (${err})`:(navigator.onLine?'● online':'○ sem internet');s.style.color=Qd.length?'#a8262a':'#27452f'}
 setInterval(flush,8000);addEventListener('online',flush);addEventListener('offline',stat);addEventListener('input',()=>reset());flush();
 const Q=[['Como você está hoje?',['Quero algo quentinho','Quero refrescar']],['E o café?',['Com café','Sem café']],['Qual o seu clima?',['Bem docinho','Mais suave']]];
 function quiz(a){
