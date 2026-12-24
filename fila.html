@@ -1,0 +1,24 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fila de pedidos</title><link rel="manifest" href="manifest-fila.json"><meta name="theme-color" content="#27452f">
+<style>*{box-sizing:border-box;margin:0}body{font-family:system-ui,sans-serif;background:#f4ead9;color:#24180f;padding-bottom:40px}
+header{position:sticky;top:0;background:#27452f;color:#f4ead9;padding:12px 14px;display:flex;gap:10px;align-items:center;justify-content:space-between}header span{font-size:.85rem;opacity:.85}
+button{font:inherit;border:0;cursor:pointer}#snd{background:none;font-size:1.4rem}
+.c{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px;padding:14px;background:#fffaf0;border-radius:14px;border-left:8px solid #a8262a}
+.c b{font-size:1.4rem}.c small{opacity:.6}.ok{background:#27452f;color:#fff;padding:16px 18px;border-radius:12px;font-weight:700}
+.e{text-align:center;padding:40px;opacity:.6}</style></head><body>
+<header><b>☕ Fila: <span id="k" style="font-size:1rem;opacity:1">0</span></b><span id="s">conectando…</span><button id="snd" title="Ativar som">🔔</button></header>
+<main id="l"></main>
+<script>
+const TOPIC='drcoffe-natal-84227381a0',$=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let O=[],seen=new Set(),done=new Set(JSON.parse(localStorage.getItem('done')||'[]')),ac;
+function render(){const p=O.filter(o=>!done.has(o.id));$('#k').textContent=p.length;
+ $('#l').innerHTML=p.length?p.map(o=>`<div class="c"><div><b>${esc(o.n)}</b><br>${esc(o.d)}<br><small>${new Date(o.t*1000).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}</small></div><button class="ok" onclick="fin('${esc(o.id)}')">Pronto ✓</button></div>`).join(''):'<p class="e">Nenhum pedido na fila 🎄</p>'}
+function fin(id){done.add(id);localStorage.setItem('done',JSON.stringify([...done]));render()}
+function beep(){navigator.vibrate?.([200,100,200]);try{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.value=.2;o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+$('#snd').onclick=()=>{ac=new AudioContext();beep();navigator.wakeLock?.request('screen').catch(()=>{});$('#snd').textContent='🔊'};
+const es=new EventSource(`https://ntfy.sh/${TOPIC}/sse?since=12h`);
+es.onopen=()=>$('#s').textContent='● conectado';es.onerror=()=>$('#s').textContent='○ reconectando…';
+es.onmessage=e=>{const m=JSON.parse(e.data);if(m.event!=='message'||seen.has(m.id))return;seen.add(m.id);
+ O.push({id:m.id,t:m.time,n:m.title,d:m.message});render();if(m.time*1000>Date.now()-20000)beep()};
+render();
+</script></body></html>

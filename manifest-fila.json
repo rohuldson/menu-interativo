@@ -1,0 +1,1 @@
+{"name": "Fila Coffee Bar", "short_name": "Fila", "start_url": "fila.html", "scope": "./", "display": "standalone", "background_color": "#27452f", "theme_color": "#27452f", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}
